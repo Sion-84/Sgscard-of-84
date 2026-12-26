@@ -1,0 +1,279 @@
+{
+  "defaultSkillSet": "balanced_16",
+  "houseRules": [
+    {
+      "id": "max_hp_plus_1",
+      "short": "体力上限 +1",
+      "detail": "所有角色初始体力上限额外 +1（同时初始体力对应 +1，按面杀常规结算）。"
+    },
+    {
+      "id": "distance_plus_1",
+      "short": "彼此距离 +1",
+      "detail": "所有角色彼此计算距离时额外 +1（默认邻座距离为 2，与其他距离修正叠加）。"
+    },
+    {
+      "id": "four_limited_skills",
+      "short": "随机 4 限定技 · 每类 ≤2",
+      "detail": "每名角色开局随机获得 4 个暗置限定技，每种类型技能最多 2 个，翻正后可查看或发动，发动后该卡牌消失。"
+    },
+    {
+      "id": "max_two_per_round",
+      "short": "每轮限用 2 个",
+      "detail": "每名角色每轮最多发动 2 个特殊限定技；进入新一轮后重置本轮已用次数。"
+    }
+  ],
+  "categories": {
+    "attack": {
+      "id": "attack",
+      "name": "进军技",
+      "timing": "出牌阶段限定",
+      "seal": "军",
+      "color": "#b83228"
+    },
+    "counter": {
+      "id": "counter",
+      "name": "反击技",
+      "timing": "回合外限定",
+      "seal": "反",
+      "color": "#6e40a3"
+    },
+    "defense": {
+      "id": "defense",
+      "name": "防守技",
+      "timing": "回合外限定",
+      "seal": "守",
+      "color": "#1f7a68"
+    },
+    "utility": {
+      "id": "utility",
+      "name": "功能技",
+      "timing": "特殊时机",
+      "seal": "谋",
+      "color": "#2b5c94"
+    }
+  },
+  "skillSets": {
+    "balanced_16": {
+      "id": "balanced_16",
+      "name": "平衡进阶版（16 技 · 推荐）",
+      "summary": "在原 12 技基础上补齐漏洞并拉平强度方差，每类新增 1 个高协同新技（共 4×4=16 技）。",
+      "skills": [
+        {
+          "id": "liejun",
+          "name": "列军",
+          "category": "attack",
+          "timing": "出牌阶段限定",
+          "description": "你可以指定一名角色，本回合你计算与其距离恒为 1，且你可以额外使用一张【杀】。"
+        },
+        {
+          "id": "zhengsu",
+          "name": "整肃",
+          "category": "attack",
+          "timing": "出牌阶段限定",
+          "badge": "平衡微调",
+          "description": "你可以展示所有手牌（至少含有一张【杀】），摸等同于其中【杀】数量的牌，然后你可以重铸任意张非基本牌。发动此技能后，回合结束时，若你未造成伤害，则失去一点体力。"
+        },
+        {
+          "id": "yangren",
+          "name": "扬刃",
+          "category": "attack",
+          "timing": "出牌阶段限定",
+          "badge": "细化结算",
+          "description": "本回合，你使用的第一张【杀】附带以下其中一项特效：1.无距离限制，且可以额外指定一个目标（包括自己）；2.若未造成伤害，进行一次判定，为红色则你摸一张牌，否则你可额外对同一目标使用一张无距离限制的【杀】（不计入出牌阶段次数）。"
+        },
+        {
+          "id": "pozhen",
+          "name": "破阵",
+          "category": "attack",
+          "timing": "出牌阶段限定",
+          "badge": "新增",
+          "description": "你可以指定一名角色，弃置其装备区里至多一张牌；本回合其防具失效，且你对其造成的下一次伤害 +1。"
+        },
+        {
+          "id": "lifan",
+          "name": "力反",
+          "category": "counter",
+          "timing": "回合外限定",
+          "badge": "加强适配",
+          "description": "当你成为他人伤害类牌的指定目标时，你可在此牌结算后与之拼点：若你赢，你获得双方拼点牌；否则你视为对其使用一张无距离限制的【杀】。"
+        },
+        {
+          "id": "jieli",
+          "name": "借力",
+          "category": "counter",
+          "timing": "回合外限定",
+          "description": "当你受到伤害后，你可以弃置一张牌，并对伤害来源造成一点火焰伤害。"
+        },
+        {
+          "id": "chezhou",
+          "name": "掣肘",
+          "category": "counter",
+          "timing": "回合外限定",
+          "badge": "平衡微调",
+          "description": "当你于回合外因其他角色而失去牌后，你可以与当前回合角色各弃置一张手牌，结算完成后，立即结束当前阶段（如出牌阶段，对方仍正常进入弃牌阶段）。"
+        },
+        {
+          "id": "shefu",
+          "name": "设伏",
+          "category": "counter",
+          "timing": "回合外限定",
+          "badge": "新增",
+          "description": "当其他角色于其回合内对你造成伤害后，你可以获得其区域里的一张牌，且本回合其不能再指定你为牌的目标。"
+        },
+        {
+          "id": "jiazhou",
+          "name": "甲胄",
+          "category": "defense",
+          "timing": "回合外限定",
+          "description": "你可以视为使用或打出一张基本牌。"
+        },
+        {
+          "id": "judi",
+          "name": "拒敌",
+          "category": "defense",
+          "timing": "回合外限定",
+          "badge": "加强适配",
+          "description": "当任意锦囊牌生效前，你可以弃置一张牌，视为使用一张【无懈可击】（若你为该锦囊牌的目标之一，则无需弃牌）。"
+        },
+        {
+          "id": "huomai",
+          "name": "活脉",
+          "category": "defense",
+          "timing": "回合外限定",
+          "description": "当你受到伤害后，你可以摸一张牌，然后你可以弃置等同于此伤害值的牌，回复等量体力。"
+        },
+        {
+          "id": "bilei",
+          "name": "壁垒",
+          "category": "defense",
+          "timing": "回合外限定",
+          "badge": "新增",
+          "description": "当你即将受到伤害时，你可以令此伤害 -1；若伤害来源与你的距离大于 1，你摸一张牌。"
+        },
+        {
+          "id": "bengcu",
+          "name": "崩殂",
+          "category": "utility",
+          "timing": "出牌阶段",
+          "badge": "加强适配",
+          "description": "出牌阶段，你可以指定一名角色，摸一张牌，并令其所有非锁定技失效，直到你的下回合开始。"
+        },
+        {
+          "id": "haoen",
+          "name": "浩恩",
+          "category": "utility",
+          "timing": "摸牌阶段",
+          "badge": "平衡微调",
+          "description": "摸牌阶段，你可少摸 X 张牌（X 至少为 1），回复一点体力，并令所有其他角色摸 X 张牌；直到你的下 X 个回合开始，每名角色于其回合内首次在摸牌阶段外获得牌时，你可以摸一张牌。"
+        },
+        {
+          "id": "dianling",
+          "name": "典令",
+          "category": "utility",
+          "timing": "回合结束时",
+          "badge": "平衡微调",
+          "description": "回合结束时，你可以弃置两张牌，进行一个无法使用特殊限定技的额外回合。"
+        },
+        {
+          "id": "zongheng",
+          "name": "纵横",
+          "category": "utility",
+          "timing": "出牌阶段",
+          "badge": "新增",
+          "description": "出牌阶段，你可以指定一名其他角色，令其对另一名由你指定的其他角色使用一张无距离限制的【杀】；若其未如此做（或场上无其他角色），你获得其区域里的一张牌。"
+        }
+      ]
+    },
+    "classic_12": {
+      "id": "classic_12",
+      "name": "经典原版（12 技 · 初稿）",
+      "summary": "完整保留最初设计的 12 个限定技原稿（每类 3 技）。",
+      "skills": [
+        {
+          "id": "liejun",
+          "name": "列军",
+          "category": "attack",
+          "timing": "出牌阶段限定",
+          "description": "你可以指定一名角色，本回合你计算与其距离恒为 1，且你可以额外使用一张【杀】。"
+        },
+        {
+          "id": "zhengsu",
+          "name": "整肃",
+          "category": "attack",
+          "timing": "出牌阶段限定",
+          "description": "你可以展示所有手牌，摸等同于其中【杀】数量的牌，然后你可以重铸任意张非基本牌。发动此技能后，回合结束时，若你未造成伤害，则失去一点体力。"
+        },
+        {
+          "id": "yangren",
+          "name": "扬刃",
+          "category": "attack",
+          "timing": "出牌阶段限定",
+          "description": "本回合，你使用的第一张【杀】附带以下其中一项特效：1.无距离限制，且可以额外指定一个目标（包括自己）；2.未造成伤害，则进行一次判定，为红色则你摸一张牌，否则你可额外对同一目标使用一张【杀】。"
+        },
+        {
+          "id": "lifan",
+          "name": "力反",
+          "category": "counter",
+          "timing": "回合外限定",
+          "description": "当你成为他人伤害类牌的指定目标时，你可在此牌结算后与之拼点，若你赢，你获得其拼点牌，否则你可对其使用一张【杀】（有距离限制）。"
+        },
+        {
+          "id": "jieli",
+          "name": "借力",
+          "category": "counter",
+          "timing": "回合外限定",
+          "description": "当你受到伤害后，你可以弃置一张牌，并对伤害来源造成一点火焰伤害。"
+        },
+        {
+          "id": "chezhou",
+          "name": "掣肘",
+          "category": "counter",
+          "timing": "回合外限定",
+          "description": "当你失去牌后，你可以与一名角色各弃置一张手牌，结算完成后，中断当前角色回合。"
+        },
+        {
+          "id": "jiazhou",
+          "name": "甲胄",
+          "category": "defense",
+          "timing": "回合外限定",
+          "description": "你可以视为使用或打出一张基本牌。"
+        },
+        {
+          "id": "judi",
+          "name": "拒敌",
+          "category": "defense",
+          "timing": "回合外限定",
+          "description": "当你成为锦囊牌目标时，你可以弃置一张牌，视为使用一张【无懈可击】。"
+        },
+        {
+          "id": "huomai",
+          "name": "活脉",
+          "category": "defense",
+          "timing": "回合外限定",
+          "description": "当你受到伤害后，你可以摸一张牌，然后你可以弃置等同于此伤害值的牌，回复等量体力。"
+        },
+        {
+          "id": "bengcu",
+          "name": "崩殂",
+          "category": "utility",
+          "timing": "出牌阶段",
+          "description": "出牌阶段，你可以指定一名角色，令其一个非锁定技本回合失效。"
+        },
+        {
+          "id": "haoen",
+          "name": "浩恩",
+          "category": "utility",
+          "timing": "摸牌阶段",
+          "description": "摸牌阶段，你可少摸 X 张牌，回复一点体力，并令所有其他角色摸 X 张牌，若如此做，直到你的下 X 个回合开始，这些角色每在摸牌阶段外获得牌时，你可以摸一张牌。"
+        },
+        {
+          "id": "dianling",
+          "name": "典令",
+          "category": "utility",
+          "timing": "回合结束时",
+          "description": "回合结束时，你可以弃置一张牌，进行一个无法使用特殊技能的额外回合。"
+        }
+      ]
+    }
+  }
+}

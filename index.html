@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#15100c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>三国杀 · 暗置限定奇谋（各自为战联机牌桌）</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== 1. 首页 / 创建或加入房间 ==================== -->
+    <section id="view-landing" class="view active">
+      <div class="landing-wrap">
+        <header class="brand-hero">
+          <div class="brand-seal">奇谋</div>
+          <h1 class="brand-title">三国杀 · 暗置限定技</h1>
+          <p class="brand-subtitle">平衡进阶 16 技 · 公网/局域网双联机 · 翻牌即用 · 用完即逝</p>
+        </header>
+
+        <!-- 附加规则速览 -->
+        <div class="rules-showcase">
+          <div class="rule-chip">
+            <span class="rule-chip-num">+1</span>
+            <div>
+              <strong>全员体力上限 +1</strong>
+              <span>所有角色初始体力上限增加 1 点</span>
+            </div>
+          </div>
+          <div class="rule-chip">
+            <span class="rule-chip-num">+1</span>
+            <div>
+              <strong>彼此距离 +1</strong>
+              <span>任意角色互相计算距离时额外 +1</span>
+            </div>
+          </div>
+          <div class="rule-chip">
+            <span class="rule-chip-num">4张</span>
+            <div>
+              <strong>随机 4 暗置限定技</strong>
+              <span>每类技能最多 2 个 · 翻正发动后消失</span>
+            </div>
+          </div>
+          <div class="rule-chip">
+            <span class="rule-chip-num">≤2</span>
+            <div>
+              <strong>每轮限用 2 个</strong>
+              <span>每名角色每轮最多发动 2 个特殊技能</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 联机入口卡片 -->
+        <div class="panel auth-panel">
+          <div id="qr-detected-banner" class="qr-detected-banner hidden">
+            <span>已通过邀请链接识别房间 <strong id="qr-detected-code"></strong>，输入昵称即可直接入座！</span>
+          </div>
+
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="create">创建房间（房主）</button>
+            <button type="button" class="tab-btn" data-tab="join">加入房间（好友）</button>
+          </div>
+
+          <!-- 创建房间表单 -->
+          <form id="form-create" class="auth-form active">
+            <div class="field-row">
+              <label for="create-name">你的昵称</label>
+              <input id="create-name" type="text" maxlength="16" placeholder="例如：小明 / 一号位" required />
+            </div>
+            <div class="field-row">
+              <label for="create-hero">所选武将 <span class="muted">（选填，随时可改）</span></label>
+              <input id="create-hero" type="text" maxlength="16" placeholder="例如：界郭嘉 / 谋黄忠" />
+            </div>
+            <div class="field-two-col">
+              <div class="field-row">
+                <label for="create-skill-set">技能池版本</label>
+                <select id="create-skill-set">
+                  <option value="balanced_16" selected>平衡进阶版（16 技 · 推荐）</option>
+                  <option value="classic_12">经典原版（12 技 · 初稿）</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="create-deal-mode">发牌池规则</label>
+                <select id="create-deal-mode">
+                  <option value="independent" selected>每人独立随机（不重复，每类 ≤2）</option>
+                  <option value="shared_pool">全局双份牌堆（每技 ≤2，单人不重复）</option>
+                  <option value="allow_dup">允许单人重复（同技与同类均 ≤2）</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">创建联机房间</button>
+          </form>
+
+          <!-- 加入房间表单 -->
+          <form id="form-join" class="auth-form">
+            <div class="field-row">
+              <label for="join-code">4 位房间号</label>
+              <input id="join-code" type="text" inputmode="numeric" maxlength="6" placeholder="输入房主屏幕上的房间号" required />
+            </div>
+            <div class="field-row">
+              <label for="join-name">你的昵称</label>
+              <input id="join-name" type="text" maxlength="16" placeholder="例如：阿强 / 二号位" required />
+            </div>
+            <div class="field-row">
+              <label for="join-hero">所选武将 <span class="muted">（选填）</span></label>
+              <input id="join-hero" type="text" maxlength="16" placeholder="例如：神甘宁 / 司马懿" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">加入牌桌</button>
+          </form>
+
+          <div id="resume-box" class="resume-box hidden">
+            <div class="resume-info">
+              <span>检测到上次未退出房间：</span>
+              <strong id="resume-label"></strong>
+            </div>
+            <div class="resume-actions">
+              <button type="button" id="btn-resume" class="btn btn-gold btn-sm">直接回到牌桌</button>
+              <button type="button" id="btn-clear-resume" class="btn btn-ghost btn-sm">清除</button>
+            </div>
+          </div>
+
+          <div class="landing-footer-actions">
+            <button type="button" id="btn-open-codex-home" class="btn btn-ghost btn-sm">查看 16 技能全图鉴</button>
+            <button type="button" id="btn-passplay-setup" class="btn btn-gold btn-sm">单机 / 多人传阅模式（免联机）</button>
+          </div>
+        </div>
+
+        <div id="lan-hint-bar" class="lan-hint-bar hidden">
+          <span>局域网地址：</span>
+          <code id="lan-url-text"></code>
+          <span class="muted">· 创建房间后可一键开启「公网直连链接」，跨 5G / 校园网免同 Wi-Fi 扫码直进</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 房间主界面（大厅 + 牌桌） ==================== -->
+    <section id="view-room" class="view">
+      <!-- 顶部导航栏 -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-leave-room" class="icon-btn" title="退出房间">←</button>
+          <div class="room-badge">
+            <span class="room-code-label">房号 <strong id="hdr-room-code">----</strong></span>
+            <span id="hdr-conn-dot" class="conn-dot online" title="实时联机中"></span>
+          </div>
+          <div id="hdr-round-pill" class="round-pill hidden">
+            <span>第 <strong id="hdr-round-num">1</strong> 轮</span>
+          </div>
+          <span id="hdr-skillset-pill" class="skillset-pill hidden">16 技</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="btn-open-rules" class="chip-btn" title="本局规则">体力+1·距+1</button>
+          <button type="button" id="btn-open-codex" class="chip-btn">图鉴</button>
+          <button type="button" id="btn-open-qr" class="chip-btn chip-gold">扫码/公网邀请</button>
+          <button type="button" id="btn-toggle-sound" class="icon-btn" title="音效开关">🔊</button>
+        </div>
+      </header>
+
+      <!-- 实时播报横幅（当任意玩家发动限定技时弹出） -->
+      <div id="cast-banner" class="cast-banner hidden" role="status" aria-live="polite">
+        <div class="cast-banner-inner">
+          <div class="cast-banner-head">
+            <span id="cast-cat-badge" class="cat-tag">进军技</span>
+            <span id="cast-title" class="cast-title"></span>
+            <button type="button" id="btn-close-banner" class="banner-close" aria-label="关闭">×</button>
+          </div>
+          <p id="cast-desc" class="cast-desc"></p>
+        </div>
+      </div>
+
+      <main class="room-main">
+        <!-- A. 等候发牌大厅（status === 'lobby'） -->
+        <div id="panel-lobby" class="lobby-grid hidden">
+          <div class="panel lobby-players-panel">
+            <div class="panel-head">
+              <h2>已入座玩家 <span id="lobby-player-count" class="count-pill">1</span></h2>
+              <button type="button" id="btn-edit-me-lobby" class="btn btn-ghost btn-xs">改武将/昵称</button>
+            </div>
+            <div id="lobby-players-list" class="lobby-players-list"></div>
+
+            <div id="host-lobby-controls" class="host-controls hidden">
+              <div class="host-setting-row">
+                <label for="lobby-skill-set">技能池版本</label>
+                <select id="lobby-skill-set">
+                  <option value="balanced_16">平衡进阶版（16 技 · 每类 4 技 · 推荐）</option>
+                  <option value="classic_12">经典原版（12 技 · 每类 3 技）</option>
+                </select>
+              </div>
+              <div class="host-setting-row">
+                <label for="lobby-deal-mode">发牌规则</label>
+                <select id="lobby-deal-mode">
+                  <option value="independent">每人独立随机 4 技（不重复，每类 ≤2）</option>
+                  <option value="shared_pool">全局双份牌堆（每技 ≤2，单人不重复）</option>
+                  <option value="allow_dup">允许单人重复（同技与同类均 ≤2）</option>
+                </select>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="lobby-anyone-next-round" checked />
+                <span>允许房间内任意玩家点击「进入下一轮」</span>
+              </label>
+
+              <details class="adv-details">
+                <summary>进阶规则自定义（发牌数 / 每轮上限 / 禁用个别技能）</summary>
+                <div class="adv-body">
+                  <div class="field-two-col">
+                    <div class="host-setting-row">
+                      <label for="lobby-cards-count">每人发牌数</label>
+                      <select id="lobby-cards-count">
+                        <option value="3">3 张</option>
+                        <option value="4" selected>4 张（默认）</option>
+                        <option value="5">5 张</option>
+                      </select>
+                    </div>
+                    <div class="host-setting-row">
+                      <label for="lobby-max-use">每轮限用次数</label>
+                      <select id="lobby-max-use">
+                        <option value="1">1 个 / 轮</option>
+                        <option value="2" selected>2 个 / 轮（默认）</option>
+                        <option value="3">3 个 / 轮</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="host-setting-row">
+                    <label>点击屏蔽本局不想出现的技能 <span class="muted" id="lobby-ban-summary">（当前全启用）</span></label>
+                    <div id="lobby-ban-chips" class="ban-chips"></div>
+                  </div>
+                </div>
+              </details>
+
+              <div class="lobby-action-row">
+                <button type="button" id="btn-random-first-lobby" class="btn btn-ghost">抽签定先手</button>
+                <button type="button" id="btn-start-game" class="btn btn-primary btn-lg">全员随机发牌 · 开局</button>
+              </div>
+            </div>
+
+            <div id="guest-lobby-wait" class="guest-wait hidden">
+              <span class="pulse-dot"></span>
+              <span>等待房主点击「全员随机发牌」开始本局…</span>
+            </div>
+          </div>
+
+          <div class="panel lobby-qr-panel">
+            <div class="panel-head">
+              <h2>好友扫码加入</h2>
+              <span id="lobby-channel-badge" class="channel-badge lan">局域网直连</span>
+            </div>
+
+            <!-- 公网穿透一键开启条 -->
+            <div class="tunnel-bar">
+              <div class="tunnel-bar-info">
+                <strong id="lobby-tunnel-title">校园网隔离 / 好友用 5G 流量？</strong>
+                <span id="lobby-tunnel-sub" class="muted">一键生成公网 HTTPS 链接，无需同 Wi-Fi，微信直开</span>
+              </div>
+              <button type="button" id="btn-lobby-tunnel" class="btn btn-gold btn-xs">一键开启公网链接</button>
+            </div>
+
+            <div id="lobby-qr-box" class="qr-frame"></div>
+            <div class="qr-url-copy">
+              <code id="lobby-join-url"></code>
+              <button type="button" id="btn-copy-lobby-url" class="btn btn-ghost btn-xs">复制链接</button>
+            </div>
+            <p class="qr-tip" id="lobby-qr-tip">好友微信或手机相机扫码即可直接进入房间 <strong id="lobby-code-inline"></strong>，无需安装任何软件。</p>
+          </div>
+        </div>
+
+        <!-- B. 对局牌桌界面（status === 'playing'） -->
+        <div id="panel-table" class="table-layout hidden">
+          <!-- 单设备多人传阅模式切换条（仅 passplay 模式显示） -->
+          <section id="passplay-switcher" class="panel passplay-bar hidden">
+            <div class="passplay-head">
+              <span class="passplay-title">传阅模式 · 点击切换当前查看玩家 <span class="muted">（切换时自动将上一人卡牌全盖防窥）</span></span>
+            </div>
+            <div id="passplay-seats" class="passplay-seats"></div>
+          </section>
+
+          <!-- 大乱斗胜者加冕横幅 -->
+          <section id="winner-banner" class="winner-banner hidden">
+            <div>
+              <h3 id="winner-title">🏆 本局乱斗胜者诞生！</h3>
+              <p id="winner-sub"></p>
+            </div>
+            <button type="button" id="btn-winner-restart" class="btn btn-gold btn-sm hidden">再来一局</button>
+          </section>
+
+          <!-- 场上持续效果追踪板（如 浩恩 / 崩殂 / 整肃 / 设伏） -->
+          <section id="effects-strip" class="panel effects-strip hidden">
+            <div class="effects-strip-head">
+              <strong>场上持续生效中（防面杀遗忘）</strong>
+              <span class="muted">结束后可点击「结束」清除</span>
+            </div>
+            <div id="effects-list" class="effects-list"></div>
+          </section>
+
+          <!-- 顶部个人状态 + 轮次操作条 -->
+          <section class="status-strip panel">
+            <div class="my-status-left">
+              <div class="my-identity">
+                <strong id="me-name-display">玩家</strong>
+                <span id="me-hero-display" class="hero-tag hidden"></span>
+                <button type="button" id="btn-edit-me-table" class="link-btn">编辑</button>
+              </div>
+              <div class="my-metrics">
+                <span class="metric-pill">
+                  剩余限定技 <strong id="me-remaining-count">4</strong>/4
+                </span>
+                <span id="me-round-quota-pill" class="metric-pill">
+                  本轮已用 <strong id="me-used-round">0</strong>/2
+                </span>
+                <div class="hp-widget" title="快捷体力记录（已包含全员体力上限 +1）">
+                  <span class="hp-label">体力</span>
+                  <button type="button" id="btn-hp-minus" class="hp-btn">−</button>
+                  <span id="me-hp-text" class="hp-val">5/5</span>
+                  <button type="button" id="btn-hp-plus" class="hp-btn">+</button>
+                  <button type="button" id="btn-maxhp-edit" class="hp-max-btn" title="调整体力上限">上限</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-controls-right">
+              <button type="button" id="btn-random-first-table" class="btn btn-ghost btn-sm" title="随机抽签决定先手角色">抽先手</button>
+              <button type="button" id="btn-flip-all-down" class="btn btn-ghost btn-sm" title="防窥：将自己已翻开的卡片一键盖回背面">一键全盖</button>
+              <button type="button" id="btn-next-round" class="btn btn-gold btn-sm">进入下一轮</button>
+              <button type="button" id="btn-restart-game" class="btn btn-danger-outline btn-sm hidden">新一局重发</button>
+            </div>
+          </section>
+
+          <!-- 我的 4 张暗置限定技（核心区） -->
+          <section class="hand-section">
+            <div class="section-head">
+              <h2>我的限定技 <span class="hand-hint">点击卡片翻正查看 · 发动后卡片即消失 · 翻看仅自己可见</span></h2>
+            </div>
+            <div id="my-cards-grid" class="cards-grid"></div>
+            <div id="my-cards-empty" class="cards-empty hidden">
+              <div class="empty-seal">尽</div>
+              <h3>四枚限定奇谋已全部发动</h3>
+              <p>本局剩余时间请凭借武将本色与手牌决胜！</p>
+            </div>
+          </section>
+
+          <!-- 牌桌全员状态 + 实时战报双栏 -->
+          <section class="table-bottom-grid">
+            <div class="panel players-board">
+              <div class="panel-head">
+                <h2>全场诸位武将 <span id="table-player-count" class="count-pill">0</span></h2>
+                <span class="muted">含「距离 +1」实时座次距</span>
+              </div>
+              <div id="table-players-list" class="table-players-list"></div>
+            </div>
+
+            <div class="panel battle-log-panel">
+              <div class="panel-head">
+                <h2>公屏战报 & 已发动记录</h2>
+                <span class="muted">点击战报可复读技能或撤回误触</span>
+              </div>
+              <div id="battle-log-list" class="battle-log-list"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== 弹窗：扫码 / 公网直连邀请 ==================== -->
+    <div id="modal-qr" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>邀请好友加入房间 <span id="modal-qr-code"></span></h3>
+          <button type="button" class="modal-close" data-close-modal="modal-qr">×</button>
+        </div>
+        <div class="modal-body center-body">
+          <div class="conn-channel-tabs">
+            <button type="button" id="btn-chan-public" class="filter-pill" data-channel="public">公网直连（5G/校园网推荐）</button>
+            <button type="button" id="btn-chan-lan" class="filter-pill active" data-channel="lan">局域网直连（纯离线零流量）</button>
+          </div>
+
+          <div id="modal-tunnel-panel" class="tunnel-modal-box hidden">
+            <p id="modal-tunnel-status" class="modal-note" style="margin: 0 0 10px;">点击下方按钮将自动通过内置安全隧道生成临时 HTTPS 公网地址，彻底无视校园网 Wi-Fi 隔离与防火墙，好友用手机流量即可扫码直连。</p>
+            <div class="tunnel-btn-row">
+              <button type="button" id="btn-modal-start-tunnel" class="btn btn-gold btn-sm">一键开启公网链接</button>
+              <button type="button" id="btn-modal-stop-tunnel" class="btn btn-danger-outline btn-sm hidden">关闭公网隧道</button>
+            </div>
+          </div>
+
+          <div id="modal-qr-box" class="qr-frame qr-lg"></div>
+          <div class="qr-url-copy">
+            <code id="modal-qr-url"></code>
+            <button type="button" id="btn-copy-modal-url" class="btn btn-gold btn-xs">复制</button>
+          </div>
+          <div id="modal-ip-switcher" class="ip-switcher hidden"></div>
+          <p id="modal-qr-note" class="modal-note">局域网模式下请确保好友手机与电脑连在<strong>同一个 Wi-Fi 或手机热点</strong>下；若校园网开启了客户端隔离，请直接切换到上方「公网直连」。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 弹窗：单设备多人传阅设置 ==================== -->
+    <div id="modal-passplay" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>单机 / 离线多人传阅模式</h3>
+          <button type="button" class="modal-close" data-close-modal="modal-passplay">×</button>
+        </div>
+        <form id="form-passplay" class="modal-body">
+          <p class="modal-note" style="margin-top: 0; margin-bottom: 12px;">无需联网、无需建房！用一台手机或平板即可为全场 1～8 名玩家随机发牌，切换玩家时自动全盖防窥。</p>
+          <div class="field-two-col">
+            <div class="field-row">
+              <label for="pp-count">玩家人数</label>
+              <select id="pp-count">
+                <option value="1">1 人（自用抽牌）</option>
+                <option value="2">2 人</option>
+                <option value="3">3 人</option>
+                <option value="4" selected>4 人</option>
+                <option value="5">5 人</option>
+                <option value="6">6 人</option>
+                <option value="7">7 人</option>
+                <option value="8">8 人</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label for="pp-skill-set">技能池版本</label>
+              <select id="pp-skill-set">
+                <option value="balanced_16" selected>平衡进阶版（16 技）</option>
+                <option value="classic_12">经典原版（12 技）</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <label>玩家昵称（可自定义）</label>
+            <div id="pp-names-grid" class="pp-names-grid"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">开始发牌 · 进入传阅牌桌</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== 弹窗：技能全图鉴 ==================== -->
+    <div id="modal-codex" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <h3 id="codex-modal-title">特殊限定技全图鉴</h3>
+          <button type="button" class="modal-close" data-close-modal="modal-codex">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="codex-top-bar">
+            <div class="codex-set-switch" id="codex-set-switch">
+              <button type="button" class="filter-pill active" data-set="balanced_16">平衡进阶版（16 技）</button>
+              <button type="button" class="filter-pill" data-set="classic_12">经典原版（12 技）</button>
+            </div>
+            <div class="codex-filter" id="codex-filter"></div>
+          </div>
+          <p id="codex-set-summary" class="muted" style="margin: 0 0 12px;"></p>
+          <div id="codex-list" class="codex-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 弹窗：本局附加规则 ==================== -->
+    <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>本局新增面杀规则</h3>
+          <button type="button" class="modal-close" data-close-modal="modal-rules">×</button>
+        </div>
+        <div class="modal-body">
+          <div id="rules-modal-list" class="rules-modal-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 弹窗：编辑个人昵称 / 武将 / 体力上限 ==================== -->
+    <div id="modal-profile" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>修改个人信息</h3>
+          <button type="button" class="modal-close" data-close-modal="modal-profile">×</button>
+        </div>
+        <form id="form-profile" class="modal-body">
+          <div class="field-row">
+            <label for="prof-name">玩家昵称</label>
+            <input id="prof-name" type="text" maxlength="16" required />
+          </div>
+          <div class="field-row">
+            <label for="prof-hero">所选武将</label>
+            <input id="prof-hero" type="text" maxlength="16" placeholder="例如：神曹操 / 界张飞" />
+          </div>
+          <div class="field-row">
+            <label for="prof-maxhp">体力上限（含本局 +1 加成）</label>
+            <input id="prof-maxhp" type="number" min="1" max="12" value="5" />
+          </div>
+          <button type="submit" class="btn btn-primary">保存修改</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== 弹窗：复读技能详情 ==================== -->
+    <div id="modal-skill-detail" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="detail-skill-title">技能详情</h3>
+          <button type="button" class="modal-close" data-close-modal="modal-skill-detail">×</button>
+        </div>
+        <div class="modal-body">
+          <div id="detail-skill-meta" class="detail-meta"></div>
+          <p id="detail-skill-desc" class="detail-desc"></p>
+          <div id="detail-skill-actions" class="detail-actions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 技能发动全屏朱砂印章特效 -->
+    <div id="skill-splash-root"></div>
+
+    <!-- Toast 轻提示 -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="/qrcode.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
