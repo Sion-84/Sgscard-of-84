@@ -21,7 +21,7 @@
     lastBannerId: null,
     bannerTimer: null,
     soundEnabled: localStorage.getItem(SOUND_KEY) !== '0',
-    codexSet: 'balanced_16',
+    codexSet: 'balanced_20',
     codexFilter: 'all',
   };
 
@@ -105,7 +105,7 @@
     return safe
       .replace(/(【[^】]+】)/g, '<span class="kw-card">$1</span>')
       .replace(
-        /(火焰伤害|额外回合|拼点|重铸|判定|无距离限制|立即结束当前阶段|回复一点体力|回复等量体力|防具失效|伤害 \+1|伤害 -1|无需弃牌)/g,
+        /(火焰伤害|额外回合|拼点|重铸|判定|无距离限制|立即结束当前阶段|回复一点体力|回复 X 点体力|回复等量体力|防具失效|伤害 \+1|伤害 -1|无需弃牌|交换所有手牌|目标转移|扣置于武将牌上|锦囊牌或装备牌|观看牌堆顶 5 张牌)/g,
         '<strong>$1</strong>'
       );
   }
@@ -145,8 +145,8 @@
 
   function getSkillSetData(setId) {
     const sets = appState.serverInfo?.skillsData?.skillSets;
-    if (!sets) return { id: 'balanced_16', name: '平衡进阶版（16 技）', summary: '', skills: [] };
-    const key = setId && sets[setId] ? setId : appState.serverInfo.skillsData.defaultSkillSet || 'balanced_16';
+    if (!sets) return { id: 'balanced_20', name: '乱斗完全体（20 技）', summary: '', skills: [] };
+    const key = setId && sets[setId] ? setId : appState.serverInfo.skillsData.defaultSkillSet || 'balanced_20';
     return sets[key];
   }
 
@@ -537,8 +537,9 @@
     $('codex-list').innerHTML = filtered
       .map((s) => {
         const cat = getCategoryInfo(s.category);
+        const isNewish = s.badge === '新增' || s.badge === '新奇';
         const badgeHtml = s.badge
-          ? `<span class="skill-change-badge ${s.badge === '新增' ? 'is-new' : 'is-tuned'}">${escapeHtml(s.badge)}</span>`
+          ? `<span class="skill-change-badge ${isNewish ? 'is-new' : 'is-tuned'}">${escapeHtml(s.badge)}</span>`
           : '';
         return `
           <div class="codex-item">
@@ -709,13 +710,13 @@
     if (!room) return;
     const me = getMePlayer();
     const isHost = Boolean(room.me?.isHost);
-    const setId = room.settings?.skillSet || 'balanced_16';
+    const setId = room.settings?.skillSet || 'balanced_20';
 
     $('hdr-room-code').textContent = appState.mode === 'passplay' ? '传阅' : room.code;
     $('btn-open-qr').classList.toggle('hidden', appState.mode === 'passplay');
 
     const setPill = $('hdr-skillset-pill');
-    setPill.textContent = setId === 'classic_12' ? '经典 12 技' : '进阶 16 技';
+    setPill.textContent = setId === 'classic_12' ? '经典 12 技' : '乱斗 20 技';
     setPill.classList.remove('hidden');
 
     if (room.status === 'lobby') {
@@ -771,7 +772,7 @@
     $('guest-lobby-wait').classList.toggle('hidden', isHost);
 
     if (isHost) {
-      const setId = room.settings.skillSet || 'balanced_16';
+      const setId = room.settings.skillSet || 'balanced_20';
       $('lobby-skill-set').value = setId;
       $('lobby-deal-mode').value = room.settings.dealMode || 'independent';
       $('lobby-anyone-next-round').checked = room.settings.allowAnyoneNextRound !== false;
@@ -932,7 +933,9 @@
 
       if (!slotEl) {
         const newTagHtml =
-          card.skill.badge === '新增' ? `<span class="card-badge-pill">新</span>` : '';
+          card.skill.badge === '新增' || card.skill.badge === '新奇'
+            ? `<span class="card-badge-pill">${card.skill.badge === '新奇' ? '奇' : '新'}</span>`
+            : '';
         slotEl = document.createElement('div');
         slotEl.className = 'card-slot';
         slotEl.dataset.cardId = card.cardId;
@@ -1334,7 +1337,8 @@
   }
 
   const OFFLINE_EFFECT_HINTS = {
-    haoen: { scope: 'rounds', turns: 2, hint: '其他角色回合内首次摸牌阶段外拿牌时，发动者摸 1 牌' },
+    haoen: { scope: 'rounds', turns: 2, hint: '每名其他角色回合内首次使用锦囊牌或装备牌时，发动者摸 1 牌' },
+    jinchan: { scope: 'round', turns: 1, hint: '武将牌上扣置有「蝉」（免被观望/弃置/获得），发动者下回合开始收回' },
     bengcu: { scope: 'round', turns: 1, hint: '目标所有非锁定技失效，直到发动者下回合开始' },
     zhengsu: { scope: 'turn', turns: 1, hint: '回合结束时若未造成伤害，发动者失去 1 点体力' },
     liejun: { scope: 'turn', turns: 1, hint: '本回合对指定目标距离恒为 1，可额外出一张【杀】' },
@@ -1665,13 +1669,13 @@
     });
 
     $('btn-open-codex-home').addEventListener('click', () => {
-      appState.codexSet = $('create-skill-set').value || 'balanced_16';
+      appState.codexSet = $('create-skill-set').value || 'balanced_20';
       appState.codexFilter = 'all';
       renderCodex();
       openModal('modal-codex');
     });
     $('btn-open-codex').addEventListener('click', () => {
-      appState.codexSet = appState.room?.settings?.skillSet || 'balanced_16';
+      appState.codexSet = appState.room?.settings?.skillSet || 'balanced_20';
       appState.codexFilter = 'all';
       renderCodex();
       openModal('modal-codex');

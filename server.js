@@ -25,7 +25,12 @@ const DURATION_EFFECT_TEMPLATES = {
   haoen: {
     scope: 'rounds',
     defaultTurns: 2,
-    hint: '其他角色回合内首次摸牌阶段外拿牌时，发动者摸 1 牌',
+    hint: '每名其他角色回合内首次使用锦囊牌或装备牌时，发动者摸 1 牌',
+  },
+  jinchan: {
+    scope: 'round',
+    defaultTurns: 1,
+    hint: '武将牌上扣置有「蝉」（免被观望/弃置/获得），发动者下回合开始收回',
   },
   bengcu: {
     scope: 'round',
@@ -1215,7 +1220,7 @@ server.listen(PORT, HOST, () => {
   const ips = IS_CLOUD ? [] : getLanIps();
   const primary = ips[0]?.address || '127.0.0.1';
   console.log('======================================================');
-  console.log('  三国杀 · 限定奇谋 v2.5（乱斗 16 技 · 距离实时算 · 状态追踪）');
+  console.log('  三国杀 · 限定奇谋 v3.0（乱斗 20 技 · 距离实时算 · 状态追踪）');
   console.log('======================================================');
   if (IS_CLOUD) {
     console.log(`  云端运行模式已开启，监听端口：${PORT}`);
