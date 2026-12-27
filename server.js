@@ -25,7 +25,7 @@ const DURATION_EFFECT_TEMPLATES = {
   haoen: {
     scope: 'rounds',
     defaultTurns: 2,
-    hint: '每名其他角色回合内首次使用锦囊牌或装备牌时，发动者摸 1 牌',
+    hint: '每名其他角色回合内首次使用非基本牌（锦囊/装备共限1次）时，发动者摸 1 牌',
   },
   jinchan: {
     scope: 'round',
